@@ -63,8 +63,8 @@ ssh-copy-id -p 2222 root@localhost
 
 ## 驗證狀態
 
-基準 commit：openbmc `f64d1417`。開發環境的網路無法下載 Yocto 原始碼，**完整 image 尚未
-build，也沒有在 guest 上跑過 OpenBMC userspace**。
+基準 commit：openbmc `f64d1417`。**完整 image 尚未 build，也沒有在 guest 上跑過 OpenBMC
+userspace**。
 
 | 項目 | 狀態 |
 | --- | --- |
@@ -74,7 +74,8 @@ build，也沒有在 guest 上跑過 OpenBMC userspace**。
 | 兩顆 TMP105 動態掛載，`qom-set 85000` 後 guest 讀到 `85000` | 已驗證，同上 |
 | 風扇轉速模型 | 已驗證，8 個 unit test |
 | `thermal_test.py` 的判斷邏輯 | 已驗證，真 QEMU + 模擬的 guest，含 4 種故障情境 |
-| dts patch 套用到 openbmc 的 Linux 6.18 | **未驗證** |
+| dts patch 套用到 mainline v6.18，且節點仍叫 `lm75@4d` | 已驗證 |
+| dts patch 套用到 openbmc 的 kernel fork（6.18.68） | **未驗證** |
 | `acme-fansim` 對真正的 sdbusplus 編譯與執行 | **未驗證**，只用 stub 檢查過語法 |
 | entity-manager、hwmontempsensor、swampd、Redfish 的實際行為 | **未驗證** |
 

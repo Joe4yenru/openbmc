@@ -238,9 +238,9 @@ cat /proc/device-tree/model
 
 ### 會踩的坑
 
-- **Patch 套不上**：附的 patch 是對 Linux 6.8 的 `Makefile` 產生的，本 commit 用 6.18。若
-  `do_patch` 失敗，用步驟 4 重新產生。同時確認 6.18 的 EVB dts 裡節點仍叫 `lm75@4d`；
-  `/delete-node/` 刪除不存在的名稱時不會報錯。
+- **Patch 套不上**：附的 patch 可乾淨套用到 mainline v6.18，但 openbmc 用的是自己的 kernel fork。
+  若 `do_patch` 失敗，用步驟 4 重新產生。升級 kernel 時也要確認 EVB dts 裡節點仍叫 `lm75@4d`，
+  因為 `/delete-node/` 刪除不存在的名稱時不會報錯。
 - **預設的 `phosphor-fan-monitor`**：packagegroup 寫死了它，會與 swampd 那一套並存，所以用
   bbappend 的 `:remove:acme-bmc` 拿掉。
 
