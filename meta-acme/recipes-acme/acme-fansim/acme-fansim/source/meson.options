@@ -1,0 +1,2 @@
+option('daemon', type: 'feature', value: 'enabled', description: 'Build the D-Bus daemon (needs sdbusplus)')
+option('tests', type: 'feature', value: 'enabled', description: 'Build the unit tests (needs gtest)')

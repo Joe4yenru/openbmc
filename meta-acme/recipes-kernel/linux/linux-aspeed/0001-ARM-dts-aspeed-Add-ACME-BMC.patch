@@ -1,0 +1,58 @@
+From 98f310b97f8acc9227228e3b058acd4b5774b828 Mon Sep 17 00:00:00 2001
+From: ACME BMC Trainee <trainee@acme.example>
+Date: Wed, 23 Dec 2026 19:19:22 +0000
+Subject: [PATCH] ARM: dts: aspeed: Add ACME BMC
+
+Add a device tree for the ACME BMC, an AST2600 EVB derivative that is
+used for OpenBMC training on QEMU.
+
+Upstream-Status: Inappropriate [training platform]
+---
+ arch/arm/boot/dts/aspeed/Makefile             |  1 +
+ .../boot/dts/aspeed/aspeed-bmc-acme-bmc.dts   | 22 +++++++++++++++++++
+ 2 files changed, 23 insertions(+)
+ create mode 100644 arch/arm/boot/dts/aspeed/aspeed-bmc-acme-bmc.dts
+
+diff --git a/arch/arm/boot/dts/aspeed/Makefile b/arch/arm/boot/dts/aspeed/Makefile
+index d3ac20e..e65e34a 100644
+--- a/arch/arm/boot/dts/aspeed/Makefile
++++ b/arch/arm/boot/dts/aspeed/Makefile
+@@ -3,6 +3,7 @@ dtb-$(CONFIG_ARCH_ASPEED) += \
+ 	aspeed-ast2500-evb.dtb \
+ 	aspeed-ast2600-evb-a1.dtb \
+ 	aspeed-ast2600-evb.dtb \
++	aspeed-bmc-acme-bmc.dtb \
+ 	aspeed-bmc-amd-daytonax.dtb \
+ 	aspeed-bmc-amd-ethanolx.dtb \
+ 	aspeed-bmc-ampere-mtjade.dtb \
+diff --git a/arch/arm/boot/dts/aspeed/aspeed-bmc-acme-bmc.dts b/arch/arm/boot/dts/aspeed/aspeed-bmc-acme-bmc.dts
+new file mode 100644
+index 0000000..06a7b61
+--- /dev/null
++++ b/arch/arm/boot/dts/aspeed/aspeed-bmc-acme-bmc.dts
+@@ -0,0 +1,22 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++/*
++ * ACME BMC: AST2600 EVB derivative used for OpenBMC training on QEMU.
++ *
++ * Only the differences from the EVB are described here.
++ */
++
++#include "aspeed-ast2600-evb.dts"
++
++/ {
++	model = "ACME BMC";
++	compatible = "acme,acme-bmc", "aspeed,ast2600-evb", "aspeed,ast2600";
++};
++
++/*
++ * Inlet sensor (0x4d). The EVB declares it statically; on ACME BMC all
++ * temperature sensors are instantiated from the entity-manager
++ * configuration so that each device has a single owner.
++ */
++&i2c8 {
++	/delete-node/ lm75@4d;
++};
+-- 
+2.43.0
+

@@ -1,0 +1,16 @@
+[Unit]
+Description=ACME virtual fans
+After=xyz.openbmc_project.ObjectMapper.service
+
+[Service]
+ExecStart=/usr/bin/acme-fansim
+Type=dbus
+BusName=xyz.openbmc_project.AcmeFanSim
+Restart=always
+RestartSec=2
+# swampd only writes a PWM when its value changes. After a crash the fans are
+# back at their power-on speed, so make swampd write the PWM again.
+ExecStartPost=-/bin/systemctl --no-block try-restart phosphor-pid-control.service
+
+[Install]
+WantedBy=multi-user.target

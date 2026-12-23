@@ -1,0 +1,15 @@
+[Unit]
+Description=Leave thermal failsafe once the temperature sensors are back
+BindsTo=xyz.openbmc_project.hwmontempsensor.service
+After=xyz.openbmc_project.hwmontempsensor.service
+After=xyz.openbmc_project.ObjectMapper.service
+After=phosphor-pid-control.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/env mapper wait /xyz/openbmc_project/sensors/temperature/Inlet /xyz/openbmc_project/sensors/temperature/Outlet
+ExecStart=/bin/systemctl --no-block try-restart phosphor-pid-control.service
+
+[Install]
+WantedBy=xyz.openbmc_project.hwmontempsensor.service

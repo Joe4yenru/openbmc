@@ -1,0 +1,47 @@
+{
+    "Exposes": [
+        {
+            "Address": "0x4d",
+            "Bus": 8,
+            "Name": "Inlet",
+            "Thresholds": [
+                {
+                    "Direction": "greater than",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 50
+                },
+                {
+                    "Direction": "greater than",
+                    "Name": "upper non critical",
+                    "Severity": 0,
+                    "Value": 45
+                }
+            ],
+            "Type": "TMP75"
+        },
+        {
+            "Address": "0x48",
+            "Bus": 3,
+            "Name": "Outlet",
+            "Thresholds": [
+                {
+                    "Direction": "greater than",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 80
+                },
+                {
+                    "Direction": "greater than",
+                    "Name": "upper non critical",
+                    "Severity": 0,
+                    "Value": 75
+                }
+            ],
+            "Type": "TMP75"
+        }
+    ],
+    "Name": "ACME BMC Board",
+    "Probe": "TRUE",
+    "Type": "Board"
+}

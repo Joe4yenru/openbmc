@@ -1,0 +1,122 @@
+{
+    "sensors": [
+        {
+            "name": "Inlet",
+            "type": "temp",
+            "readPath": "/xyz/openbmc_project/sensors/temperature/Inlet",
+            "timeout": 0,
+            "ignoreDbusMinMax": true
+        },
+        {
+            "name": "Outlet",
+            "type": "temp",
+            "readPath": "/xyz/openbmc_project/sensors/temperature/Outlet",
+            "timeout": 0,
+            "ignoreDbusMinMax": true
+        },
+        {
+            "name": "fan0",
+            "type": "fan",
+            "readPath": "/xyz/openbmc_project/sensors/fan_tach/fan0",
+            "writePath": "/xyz/openbmc_project/sensors/fan_tach/fan0",
+            "min": 0,
+            "max": 255,
+            "ignoreDbusMinMax": true
+        },
+        {
+            "name": "fan1",
+            "type": "fan",
+            "readPath": "/xyz/openbmc_project/sensors/fan_tach/fan1",
+            "writePath": "/xyz/openbmc_project/sensors/fan_tach/fan1",
+            "min": 0,
+            "max": 255,
+            "ignoreDbusMinMax": true
+        }
+    ],
+    "zones": [
+        {
+            "id": 0,
+            "minThermalOutput": 30.0,
+            "failsafePercent": 100.0,
+            "cycleTimeBaseMS": 1000,
+            "updateThermalsTimeMS": 1000,
+            "pids": [
+                {
+                    "name": "fans",
+                    "type": "fan",
+                    "inputs": [
+                        "fan0",
+                        "fan1"
+                    ],
+                    "setpoint": 0.0,
+                    "pid": {
+                        "samplePeriod": 1,
+                        "proportionalCoeff": 0.0,
+                        "integralCoeff": 0.0,
+                        "derivativeCoeff": 0.0,
+                        "feedFwdOffsetCoeff": 0.0,
+                        "feedFwdGainCoeff": 1.0,
+                        "integralLimit_min": 0.0,
+                        "integralLimit_max": 0.0,
+                        "outLim_min": 30.0,
+                        "outLim_max": 100.0,
+                        "slewNeg": 0.0,
+                        "slewPos": 0.0
+                    }
+                },
+                {
+                    "name": "outlet_curve",
+                    "type": "stepwise",
+                    "inputs": [
+                        "Outlet"
+                    ],
+                    "setpoint": 0.0,
+                    "pid": {
+                        "samplePeriod": 1,
+                        "isCeiling": false,
+                        "reading": {
+                            "0": 30,
+                            "1": 40,
+                            "2": 50,
+                            "3": 60,
+                            "4": 70
+                        },
+                        "output": {
+                            "0": 30,
+                            "1": 40,
+                            "2": 55,
+                            "3": 70,
+                            "4": 85
+                        },
+                        "positiveHysteresis": 0,
+                        "negativeHysteresis": 2
+                    }
+                },
+                {
+                    "name": "inlet_curve",
+                    "type": "stepwise",
+                    "inputs": [
+                        "Inlet"
+                    ],
+                    "setpoint": 0.0,
+                    "pid": {
+                        "samplePeriod": 1,
+                        "isCeiling": false,
+                        "reading": {
+                            "0": 25,
+                            "1": 35,
+                            "2": 45
+                        },
+                        "output": {
+                            "0": 30,
+                            "1": 50,
+                            "2": 80
+                        },
+                        "positiveHysteresis": 0,
+                        "negativeHysteresis": 2
+                    }
+                }
+            ]
+        }
+    ]
+}
