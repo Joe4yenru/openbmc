@@ -76,7 +76,8 @@ userspace**。
 | `thermal_test.py` 的判斷邏輯 | 已驗證，真 QEMU + 模擬的 guest，含 4 種故障情境 |
 | dts patch 套用到 mainline v6.18，且節點仍叫 `lm75@4d` | 已驗證 |
 | dts patch 套用到 openbmc 的 kernel fork（6.18.68） | **未驗證** |
-| `acme-fansim` 對真正的 sdbusplus 編譯與執行 | **未驗證**，只用 stub 檢查過語法 |
+| `acme-fansim` 對 pinned 版 sdbusplus 編譯，D-Bus 介面、RPM、故障注入 | 已驗證，在 x86 host 上以 GCC 14 編譯並用私有 D-Bus daemon 執行 |
+| `acme-fansim` 以 Yocto 交叉編譯、systemd 自動啟動與重啟 | **未驗證** |
 | entity-manager、hwmontempsensor、swampd、Redfish 的實際行為 | **未驗證** |
 
 ## 除錯紀錄

@@ -496,8 +496,9 @@ swampd 被動接收 D-Bus signal，而 signal 只在**數值改變**時發出。
 - 溫度穩定在 30°C，沒有新 signal
 - hwmontempsensor 已停止，沒有新 signal
 
-設定 `timeout` 會讓前者被誤判成故障，QEMU 的溫度完全固定，一定會發生。repo 內的平台因此設
-`timeout: 0`，本題也是。偵測 service 停止改由 systemd 負責：
+設定 `timeout` 會讓前者被誤判成故障，QEMU 的溫度完全固定，一定會發生。溫度 sensor **省略**
+`timeout` 時預設是 2 秒（`sensors/sensor.hpp` 的 `getDefaultTimeout`），所以必須明確寫 `timeout: 0`，
+repo 內的平台也是如此。偵測 service 停止改由 systemd 負責：
 
 | 事件 | 機制 | 結果 |
 | --- | --- | --- |
@@ -505,14 +506,21 @@ swampd 被動接收 D-Bus signal，而 signal 只在**數值改變**時發出。
 | hwmontempsensor 恢復 | `acme-thermal-rearm.service` 等 sensor 出現後再重啟 swampd | 回到正常控制 |
 | 開機時 sensor 還沒好 | 同上 | 先 failsafe，之後正常 |
 
-第一列依賴 `PACKAGECONFIG` 的 `handle-missing-object-paths`。**［待確認］** 它的作用應是把不存在的 sensor
-當成故障，而非讓 swampd 直接結束。在 `phosphor-pid-control` 原始碼搜尋
-`HANDLE_MISSING_OBJECT_PATHS` 確認。
+第一列依賴 `PACKAGECONFIG` 的 `handle-missing-object-paths`：啟動時找不到的 sensor 會被建成
+「已故障」，而不是讓 swampd 建不起控制迴路。
 
-另外兩個 **［待確認］** 的行為，以 pinned commit 的 `dbus/dbuspassive.cpp` 為準：
+第二列不能省。用 `config.json` 時，swampd 只在啟動時找一次 sensor；監看 D-Bus 上 sensor 重新出現的
+程式碼只在另一種模式（從 entity-manager 讀 PID 設定）才會執行。
 
-- sensor 的 critical alarm 為 true 時，swampd 也會視為故障並進 failsafe。所以 Outlet 85°C 時 PWM 應為 255。
-- 風扇的 `Functional` 為 false 時，zone 同樣會進 failsafe，另一顆風扇會全速補償。
+swampd 判定 sensor 故障的條件（`dbus/dbuspassive.cpp` 的 `getFailReason`）中，本題會遇到的有：
+
+| 條件 | journal 顯示的原因 | 本題情境 |
+| --- | --- | --- |
+| object 不在 D-Bus 上 | `Sensor D-Bus object missing` | 停掉 hwmontempsensor |
+| critical alarm 為 true | `Sensor threshold asserted` | Outlet 85°C，PWM 變 255 |
+| `Functional` 為 false | `Sensor not functional` | 注入風扇故障，另一顆全速補償 |
+
+任一 sensor 故障，整個 zone 就進 failsafe，PWM 取「正常計算值」與 `failsafePercent` 的較大者。
 
 ### 驗收
 
@@ -522,7 +530,8 @@ journalctl -u phosphor-pid-control -f
 
 1. monitor 執行 `qom-set outlet temperature 30000`，再改成 `70000`，PWM 約由 76 升到 216，改回後下降。
 2. `systemctl stop xyz.openbmc_project.hwmontempsensor`，PWM 變成 255。
-3. 注入 fan1 故障後，用以下任一方式辨識：
+3. 注入 fan1 故障後，swampd 的 journal 會出現 `Fail sensor: fan1, reason: Sensor not functional`。
+   也可以用以下方式辨識：
 
    ```bash
    journalctl -u xyz.openbmc_project.AcmeFanSim | grep fault
