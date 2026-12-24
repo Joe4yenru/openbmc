@@ -63,8 +63,8 @@ ssh-copy-id -p 2222 root@localhost
 
 ## 驗證狀態
 
-基準 commit：openbmc `f64d1417`。**完整 image 尚未 build，也沒有在 guest 上跑過 OpenBMC
-userspace**。
+基準 commit：openbmc `f64d1417`。所有套件都已由 Yocto 編譯完成，**但 image 尚未組出
+（停在 `do_rootfs`），也沒有在 guest 上跑過 OpenBMC userspace**。
 
 | 項目 | 狀態 |
 | --- | --- |
@@ -75,9 +75,10 @@ userspace**。
 | 風扇轉速模型 | 已驗證，8 個 unit test |
 | `thermal_test.py` 的判斷邏輯 | 已驗證，真 QEMU + 模擬的 guest，含 4 種故障情境 |
 | dts patch 套用到 mainline v6.18，且節點仍叫 `lm75@4d` | 已驗證 |
-| dts patch 套用到 openbmc 的 kernel fork（6.18.68） | **未驗證** |
+| dts patch 套用到 openbmc 的 kernel fork（6.18.68），kernel 與 dtb 編譯完成 | 已驗證 |
 | `acme-fansim` 對 pinned 版 sdbusplus 編譯，D-Bus 介面、RPM、故障注入 | 已驗證，在 x86 host 上以 GCC 14 編譯並用私有 D-Bus daemon 執行 |
-| `acme-fansim` 以 Yocto 交叉編譯、systemd 自動啟動與重啟 | **未驗證** |
+| `acme-fansim` 以 Yocto 交叉編譯並通過 package QA | 已驗證 |
+| `acme-fansim` 由 systemd 自動啟動與重啟 | **未驗證** |
 | entity-manager、hwmontempsensor、swampd、Redfish 的實際行為 | **未驗證** |
 
 ## 除錯紀錄
